@@ -49,6 +49,43 @@ body {
   min-height: 100vh;
 }
 
+/* Barra superior móvil (oculta en escritorio) */
+.mobile-topbar {
+  display: none;
+}
+
+.mobile-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 16.5px;
+  font-weight: 700;
+  color: #f8fafc;
+  letter-spacing: -0.01em;
+}
+
+.hamburger-btn {
+  width: 40px;
+  height: 40px;
+  border-radius: 9px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.06);
+  color: #f8fafc;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.hamburger-btn:hover {
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.sidebar-overlay {
+  display: none;
+}
+
 /* Sidebar clínico */
 .sidebar {
   width: 270px;
@@ -66,10 +103,37 @@ body {
 .brand {
   display: flex;
   align-items: center;
-  gap: 12px;
+  justify-content: space-between;
+  gap: 10px;
   padding: 4px 10px 20px;
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
   margin-bottom: 18px;
+}
+
+.brand-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.sidebar-close-btn {
+  display: none;
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: transparent;
+  color: #cbd5e1;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.sidebar-close-btn:hover {
+  background: rgba(255, 255, 255, 0.1);
+  color: #fff;
 }
 
 .brand-icon {
@@ -818,68 +882,67 @@ tbody tr:hover {
   color: var(--muted);
 }
 
-/* === RESPONSIVE: TABLETS Y MÓVILES === */
+/* === RESPONSIVE: DRAWER LATERAL EN MÓVILES Y TABLETS === */
 @media (max-width: 1080px) {
   .app-layout {
     flex-direction: column;
   }
 
-  .sidebar {
-    width: 100%;
-    height: auto;
-    position: sticky;
-    top: 0;
-    z-index: 100;
-    padding: 12px 16px;
-    flex-direction: row;
-    flex-wrap: wrap;
+  .mobile-topbar {
+    display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 10px;
-    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.18);
+    position: sticky;
+    top: 0;
+    z-index: 150;
+    background: var(--sidebar-bg);
+    padding: 12px 16px;
+    box-shadow: 0 2px 12px rgba(15, 23, 42, 0.2);
   }
 
-  .brand {
-    order: 1;
-    padding: 0;
-    border-bottom: none;
-    margin-bottom: 0;
+  .mobile-topbar .brand-icon {
+    width: 34px;
+    height: 34px;
   }
 
-  .sidebar-footer {
-    order: 2;
-    padding: 0;
-    border-top: none;
-    gap: 10px;
+  .sidebar-overlay {
+    display: block;
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.55);
+    backdrop-filter: blur(2px);
+    z-index: 250;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.22s ease;
   }
 
-  .nav-label {
-    display: none;
+  .sidebar-overlay.open {
+    opacity: 1;
+    pointer-events: auto;
   }
 
-  .nav-menu {
-    order: 3;
-    width: 100%;
-    flex: none;
-    flex-direction: row;
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
-    gap: 6px;
-    padding-top: 10px;
-    padding-bottom: 2px;
-    border-top: 1px solid rgba(255, 255, 255, 0.08);
-    scrollbar-width: none;
+  .sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 280px;
+    max-width: 82vw;
+    height: 100vh;
+    height: 100dvh;
+    z-index: 300;
+    overflow-y: auto;
+    transform: translateX(-100%);
+    transition: transform 0.24s ease;
+    box-shadow: 6px 0 28px rgba(0, 0, 0, 0.35);
   }
 
-  .nav-menu::-webkit-scrollbar {
-    display: none;
+  .sidebar.open {
+    transform: translateX(0);
   }
 
-  .nav-btn {
-    white-space: nowrap;
-    flex-shrink: 0;
-    padding: 8px 12px;
-    font-size: 13px;
+  .sidebar-close-btn {
+    display: flex;
   }
 
   .main-content {
@@ -893,30 +956,8 @@ tbody tr:hover {
 }
 
 @media (max-width: 640px) {
-  .sidebar {
-    padding: 10px 12px;
-  }
-
-  .brand-icon {
-    width: 34px;
-    height: 34px;
-  }
-
-  .brand h1 {
-    font-size: 15.5px;
-  }
-
-  .brand span,
-  .footer-status span:not(.status-dot) {
-    display: none;
-  }
-
-  .footer-status strong {
-    font-size: 12px;
-  }
-
   .main-content {
-    padding: 14px 12px 32px;
+    padding: 16px 14px 32px;
   }
 
   .section-header {
@@ -1001,7 +1042,7 @@ tbody tr:hover {
   }
 
   .toast {
-    top: 12px;
+    top: 68px;
     left: 12px;
     right: 12px;
     text-align: center;
