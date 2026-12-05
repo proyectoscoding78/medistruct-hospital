@@ -31,6 +31,37 @@ async function apiRequest(url, options = {}) {
   return data;
 }
 
+// Menú lateral deslizable (móvil y tablet)
+function abrirMenuMovil() {
+  const sidebar = document.getElementById("sidebar");
+  const overlay = document.getElementById("sidebar-overlay");
+  if (sidebar) sidebar.classList.add("open");
+  if (overlay) overlay.classList.add("open");
+  document.body.style.overflow = "hidden";
+}
+
+function cerrarMenuMovil() {
+  const sidebar = document.getElementById("sidebar");
+  const overlay = document.getElementById("sidebar-overlay");
+  if (sidebar) sidebar.classList.remove("open");
+  if (overlay) overlay.classList.remove("open");
+  document.body.style.overflow = "";
+}
+
+function configurarMenuMovil() {
+  const btnAbrir = document.getElementById("btn-menu-mobile");
+  const btnCerrar = document.getElementById("btn-close-sidebar");
+  const overlay = document.getElementById("sidebar-overlay");
+
+  if (btnAbrir) btnAbrir.addEventListener("click", abrirMenuMovil);
+  if (btnCerrar) btnCerrar.addEventListener("click", cerrarMenuMovil);
+  if (overlay) overlay.addEventListener("click", cerrarMenuMovil);
+
+  window.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") cerrarMenuMovil();
+  });
+}
+
 // Navegación entre módulos
 function configurarNavegacion() {
   document.querySelectorAll(".nav-btn").forEach((btn) => {
@@ -40,6 +71,8 @@ function configurarNavegacion() {
       btn.classList.add("active");
       const seccion = btn.dataset.section;
       document.getElementById(`sec-${seccion}`).classList.add("active");
+
+      cerrarMenuMovil();
 
       if (seccion === "matriz") cargarCamas();
       if (seccion === "colas") cargarColas();
@@ -659,6 +692,7 @@ document.getElementById("form-csv-buscar").addEventListener("submit", async (e) 
 
 // Inicialización
 window.addEventListener("DOMContentLoaded", async () => {
+  configurarMenuMovil();
   configurarNavegacion();
   await cargarPacientes();
   cargarCamas();
