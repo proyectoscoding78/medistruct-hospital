@@ -53,6 +53,24 @@ class GestorBaseDatos:
             )
             conn.commit()
 
+    def actualizar_paciente(self, paciente: Paciente) -> None:
+        with self.obtener_conexion() as conn:
+            cursor = conn.cursor()
+            cursor.execute(
+                "UPDATE dbo.Pacientes "
+                "SET nombre = %s, edad = %s, nivel_gravedad = %s, diagnostico = %s, estado = %s "
+                "WHERE id_expediente = %s",
+                (
+                    paciente.nombre,
+                    paciente.edad,
+                    paciente.nivel_gravedad,
+                    paciente.diagnostico,
+                    paciente.estado,
+                    paciente.id_expediente,
+                ),
+            )
+            conn.commit()
+
     def actualizar_estado_paciente(self, id_expediente: int, nuevo_estado: str) -> None:
         with self.obtener_conexion() as conn:
             cursor = conn.cursor()
