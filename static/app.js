@@ -2,6 +2,8 @@ let listaPacientes = [];
 let arbolActual = null;
 let rutaResaltadaABB = new Set();
 let idEncontradoABB = null;
+let idPacienteEditando = null;
+let textoOriginalBtnGuardar = null;
 
 function mostrarToast(mensaje, tipo = "ok") {
   const toast = document.getElementById("toast");
@@ -60,8 +62,9 @@ async function cargarPacientes() {
   listaPacientes.forEach((p) => {
     const esActivo = p.estado === "Activo";
     const badgeEstado = esActivo ? "badge-mint" : "badge-lavender";
+    const textoEstado = esActivo ? "Activo" : "Archivado";
     const siguienteEstado = esActivo ? "Cerrado" : "Activo";
-    const textoBtn = esActivo ? "Dar alta" : "Reabrir";
+    const textoBtn = esActivo ? "Archivar" : "Reabrir";
 
     const tr = document.createElement("tr");
     tr.innerHTML = `
@@ -70,8 +73,11 @@ async function cargarPacientes() {
       <td>${p.edad}</td>
       <td><span class="badge ${claseTriaje(p.nivel_gravedad)}">${p.gravedad_texto}</span></td>
       <td>${p.diagnostico}</td>
-      <td><span class="badge ${badgeEstado}">${p.estado}</span></td>
-      <td>
+      <td><span class="badge ${badgeEstado}">${textoEstado}</span></td>
+      <td style="white-space: nowrap;">
+        <button class="btn btn-sm" style="background:#e0f2fe;color:#0369a1;margin-right:4px;" onclick="iniciarEdicionPaciente(${p.id_expediente})">
+          Editar
+        </button>
         <button class="btn btn-primary btn-sm" onclick="cambiarEstado(${p.id_expediente}, '${siguienteEstado}')">
           ${textoBtn}
         </button>
@@ -111,13 +117,77 @@ function actualizarSelectoresPacientes() {
   });
 }
 
+function iniciarEdicionPaciente(idExp) {
+  const pac = listaPacientes.find((p) => p.id_expediente === idExp);
+  if (!pac) return;
+
+  idPacienteEditando = idExp;
+  const inputId = document.getElementById("pac-id");
+  inputId.value = pac.id_expediente;
+  inputId.disabled = true;
+
+  document.getElementById("pac-nombre").value = pac.nombre;
+  document.getElementById("pac-edad").value = pac.edad;
+  document.getElementById("pac-gravedad").value = pac.nivel_gravedad;
+  document.getElementById("pac-diagnostico").value = pac.diagnostico;
+  document.getElementById("pac-estado").value = pac.estado;
+
+  const form = document.getElementById("form-paciente");
+  const btnSubmit = form.querySelector('button[type="submit"]');
+  if (textoOriginalBtnGuardar === null) {
+    textoOriginalBtnGuardar = btnSubmit.textContent;
+  }
+  btnSubmit.textContent = `Guardar cambios (#${idExp})`;
+
+  let btnCancelar = document.getElementById("btn-cancelar-edicion");
+  if (!btnCancelar) {
+    btnCancelar = document.createElement("button");
+    btnCancelar.type = "button";
+    btnCancelar.id = "btn-cancelar-edicion";
+    btnCancelar.className = "btn btn-danger";
+    btnCancelar.style.marginLeft = "8px";
+    btnCancelar.textContent = "Cancelar";
+    btnCancelar.addEventListener("click", cancelarEdicionPaciente);
+    btnSubmit.insertAdjacentElement("afterend", btnCancelar);
+  }
+  btnCancelar.style.display = "inline-block";
+
+  form.scrollIntoView({ behavior: "smooth", block: "center" });
+  document.getElementById("pac-nombre").focus();
+}
+
+function cancelarEdicionPaciente() {
+  idPacienteEditando = null;
+  const form = document.getElementById("form-paciente");
+  form.reset();
+  document.getElementById("pac-id").disabled = false;
+
+  const btnSubmit = form.querySelector('button[type="submit"]');
+  if (textoOriginalBtnGuardar !== null) {
+    btnSubmit.textContent = textoOriginalBtnGuardar;
+  }
+
+  const btnCancelar = document.getElementById("btn-cancelar-edicion");
+  if (btnCancelar) {
+    btnCancelar.style.display = "none";
+  }
+}
+
 async function cambiarEstado(idExp, nuevoEstado) {
+  if (nuevoEstado === "Cerrado") {
+    const confirmado = window.confirm(
+      `¿Archivar el expediente #${idExp}? Se conservará en el archivo histórico (CSV) y, si ocupa una cama, se liberará automáticamente.`
+    );
+    if (!confirmado) return;
+  }
+
   const res = await apiRequest(`/api/pacientes/${idExp}/estado`, {
     method: "PATCH",
     body: JSON.stringify({ estado: nuevoEstado }),
   });
   if (res.ok) {
     mostrarToast(res.mensaje, "ok");
+    if (idPacienteEditando === idExp) cancelarEdicionPaciente();
     await cargarPacientes();
     cargarCamas();
   }
@@ -125,6 +195,31 @@ async function cambiarEstado(idExp, nuevoEstado) {
 
 document.getElementById("form-paciente").addEventListener("submit", async (e) => {
   e.preventDefault();
+
+  if (idPacienteEditando !== null) {
+    const payload = {
+      nombre: document.getElementById("pac-nombre").value,
+      edad: Number(document.getElementById("pac-edad").value),
+      nivel_gravedad: Number(document.getElementById("pac-gravedad").value),
+      diagnostico: document.getElementById("pac-diagnostico").value,
+      estado: document.getElementById("pac-estado").value,
+    };
+    const res = await apiRequest(`/api/pacientes/${idPacienteEditando}`, {
+      method: "PUT",
+      body: JSON.stringify(payload),
+    });
+    if (res.ok) {
+      mostrarToast(res.mensaje, "ok");
+      cancelarEdicionPaciente();
+      await cargarPacientes();
+      cargarCamas();
+      cargarColas();
+      cargarABB();
+      ejecutarOrdenamiento();
+    }
+    return;
+  }
+
   const payload = {
     id_expediente: Number(document.getElementById("pac-id").value),
     nombre: document.getElementById("pac-nombre").value,
@@ -511,7 +606,7 @@ async function ejecutarOrdenamiento() {
         <td>${p.nombre}</td>
         <td>${p.edad}</td>
         <td><span class="badge ${claseTriaje(p.nivel_gravedad)}">${p.gravedad_texto}</span></td>
-        <td><span class="badge ${p.estado === "Activo" ? "badge-mint" : "badge-lavender"}">${p.estado}</span></td>
+        <td><span class="badge ${p.estado === "Activo" ? "badge-mint" : "badge-lavender"}">${p.estado === "Activo" ? "Activo" : "Archivado"}</span></td>
       </tr>`
     )
     .join("");
@@ -528,7 +623,7 @@ document.getElementById("btn-exportar-csv").addEventListener("click", async () =
   if (res.ok) {
     const ids = res.registros.map((r) => r.id_expediente).join(", ");
     document.getElementById("csv-estado-msg").textContent =
-      `CSV generado con ${res.exportados} expedientes cerrados ordenados por ID: [${ids}].`;
+      `CSV generado con ${res.exportados} expedientes archivados ordenados por ID: [${ids}].`;
     mostrarToast(`Exportados ${res.exportados} registros a historial_cerrado.csv`, "ok");
   }
 });
