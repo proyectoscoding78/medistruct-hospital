@@ -1096,3 +1096,9 @@ tbody tr:hover {
     padding: 24px 18px;
   }
 }
+/* Ancho exclusivo para el mapa del ABB solo en computadora */
+@media (min-width: 901px) {
+  #sec-abb .grid-2-uneven {
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  }
+}
