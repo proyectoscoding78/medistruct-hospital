@@ -912,13 +912,13 @@ tbody tr:hover {
 }
 
 /* === RESPONSIVE: DRAWER LATERAL EN MÓVILES Y TABLETS === */
-@media (max-width: 1180px) {
+@media (max-width: 900px) {
   .grid-2-uneven {
     grid-template-columns: 1fr;
   }
 }
 
-@media (max-width: 1080px) {
+@media (max-width: 900px) {
   .app-layout {
     flex-direction: column;
   }
