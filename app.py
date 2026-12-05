@@ -135,6 +135,52 @@ def crear_paciente():
     return jsonify({"ok": True, "mensaje": msg, "paciente": nuevo.to_dict()})
 
 
+@app.route("/api/pacientes/<int:id_expediente>", methods=["PUT"])
+def actualizar_paciente(id_expediente):
+    data = request.get_json()
+    paciente = abb.buscar_objeto(id_expediente)
+    if paciente is None:
+        return jsonify({"ok": False, "mensaje": "Expediente no encontrado."}), 404
+
+    try:
+        nombre = str(data["nombre"]).strip()
+        edad = int(data["edad"])
+        nivel_gravedad = int(data["nivel_gravedad"])
+        diagnostico = str(data["diagnostico"]).strip()
+        nuevo_estado = str(data.get("estado", paciente.estado))
+    except (KeyError, ValueError):
+        return jsonify({"ok": False, "mensaje": "Datos inválidos o incompletos."}), 400
+
+    if not nombre or not diagnostico:
+        return jsonify({"ok": False, "mensaje": "Nombre y diagnóstico son obligatorios."}), 400
+    if edad < 0 or edad > 120 or nivel_gravedad < 1 or nivel_gravedad > 5:
+        return jsonify({"ok": False, "mensaje": "Edad o nivel de triaje fuera de rango."}), 400
+
+    paciente.nombre = nombre
+    paciente.edad = edad
+    paciente.nivel_gravedad = nivel_gravedad
+    paciente.diagnostico = diagnostico
+    paciente.estado = nuevo_estado
+    db.actualizar_paciente(paciente)
+
+    extra = ""
+    if nuevo_estado == "Cerrado":
+        ubicacion = matriz_camas.paciente_tiene_cama(id_expediente)
+        if ubicacion is not None:
+            piso, esp_idx = ubicacion
+            matriz_camas.liberar_cama(piso, esp_idx)
+            db.actualizar_cama(piso, esp_idx, None)
+            extra = f" Cama [{piso}][{esp_idx}] liberada automáticamente."
+
+    return jsonify(
+        {
+            "ok": True,
+            "mensaje": f"Expediente #{id_expediente} actualizado correctamente.{extra}",
+            "paciente": paciente.to_dict(),
+        }
+    )
+
+
 @app.route("/api/pacientes/<int:id_expediente>/estado", methods=["PATCH"])
 def cambiar_estado_paciente(id_expediente):
     data = request.get_json()
