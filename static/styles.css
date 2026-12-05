@@ -33,7 +33,7 @@
 html,
 body {
   max-width: 100%;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 body {
@@ -88,7 +88,7 @@ body {
 
 /* Sidebar clínico */
 .sidebar {
-  width: 270px;
+  width: 260px;
   background: var(--sidebar-bg);
   color: #fff;
   padding: 22px 14px;
@@ -275,8 +275,8 @@ body {
 .main-content {
   flex: 1;
   min-width: 0;
-  padding: 28px 34px;
-  max-width: 1380px;
+  padding: 24px 28px;
+  max-width: 1440px;
   width: 100%;
 }
 
@@ -372,12 +372,14 @@ body {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 20px;
+  align-items: start;
 }
 
 .grid-2-uneven {
   display: grid;
-  grid-template-columns: 1.05fr 1.65fr;
+  grid-template-columns: 335px minmax(0, 1fr);
   gap: 20px;
+  align-items: start;
 }
 
 .grid-2 > *,
@@ -475,7 +477,7 @@ input:focus, select:focus {
 .btn-mint:hover { background: #047857; }
 .btn-danger { background: var(--danger); color: #fff; }
 .btn-danger:hover { background: #b91c1c; }
-.btn-sm { padding: 5px 11px; font-size: 12px; }
+.btn-sm { padding: 5px 10px; font-size: 12px; }
 
 .btn-row {
   display: flex;
@@ -485,9 +487,9 @@ input:focus, select:focus {
 
 /* Badges y colores de triaje */
 .badge {
-  padding: 4px 10px;
+  padding: 4px 9px;
   border-radius: 999px;
-  font-size: 12px;
+  font-size: 11.5px;
   font-weight: 600;
   display: inline-block;
   white-space: nowrap;
@@ -512,29 +514,52 @@ input:focus, select:focus {
   flex-wrap: wrap;
 }
 
-/* Tablas */
+/* Tablas y barras de desplazamiento limpias */
 .table-wrap {
   width: 100%;
   overflow-x: auto;
   -webkit-overflow-scrolling: touch;
+  padding-bottom: 6px;
+  scrollbar-width: thin;
+  scrollbar-color: #94a3b8 #e2e8f0;
+}
+
+.table-wrap::-webkit-scrollbar,
+.matriz-grid::-webkit-scrollbar,
+.abb-canvas::-webkit-scrollbar {
+  height: 7px;
+}
+
+.table-wrap::-webkit-scrollbar-track,
+.matriz-grid::-webkit-scrollbar-track,
+.abb-canvas::-webkit-scrollbar-track {
+  background: #e2e8f0;
+  border-radius: 999px;
+}
+
+.table-wrap::-webkit-scrollbar-thumb,
+.matriz-grid::-webkit-scrollbar-thumb,
+.abb-canvas::-webkit-scrollbar-thumb {
+  background: #94a3b8;
+  border-radius: 999px;
 }
 
 table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 13.5px;
+  font-size: 13px;
 }
 
 th, td {
   text-align: left;
-  padding: 11px 12px;
+  padding: 10px 8px;
   border-bottom: 1px solid var(--border);
 }
 
 th {
   background: #f8fafc;
   color: #475569;
-  font-size: 11.5px;
+  font-size: 11px;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.04em;
@@ -553,7 +578,9 @@ tbody tr:hover {
   align-items: stretch;
   overflow-x: auto;
   -webkit-overflow-scrolling: touch;
-  padding-bottom: 4px;
+  padding-bottom: 8px;
+  scrollbar-width: thin;
+  scrollbar-color: #94a3b8 #e2e8f0;
 }
 
 .matriz-header {
@@ -726,6 +753,8 @@ tbody tr:hover {
   display: flex;
   justify-content: center;
   align-items: center;
+  scrollbar-width: thin;
+  scrollbar-color: #94a3b8 #e2e8f0;
 }
 
 .svg-legend {
@@ -883,6 +912,12 @@ tbody tr:hover {
 }
 
 /* === RESPONSIVE: DRAWER LATERAL EN MÓVILES Y TABLETS === */
+@media (max-width: 1180px) {
+  .grid-2-uneven {
+    grid-template-columns: 1fr;
+  }
+}
+
 @media (max-width: 1080px) {
   .app-layout {
     flex-direction: column;
@@ -1016,9 +1051,14 @@ tbody tr:hover {
     text-align: center;
   }
 
+  .table-wrap {
+    overflow-x: scroll;
+  }
+
   .matriz-grid {
     grid-template-columns: 68px repeat(4, minmax(135px, 1fr));
     gap: 8px;
+    overflow-x: scroll;
   }
 
   .circular-grid {
