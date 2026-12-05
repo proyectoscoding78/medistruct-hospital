@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Acceso Administrativo · MediStruct</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+</head>
+<body class="login-body">
+  <div class="login-card">
+    <div class="login-brand">
+      <div class="brand-icon">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 6v12M6 12h12"/>
+          <rect x="3" y="3" width="18" height="18" rx="4"/>
+        </svg>
+      </div>
+      <div>
+        <h1>MediStruct</h1>
+        <span>Sistema de Gestión Hospitalaria</span>
+      </div>
+    </div>
+
+    <h2>Acceso Administrativo</h2>
+    <p class="login-sub">Ingresa tus credenciales para administrar expedientes y triaje clínico.</p>
+
+    {% if error %}
+      <div class="login-error">{{ error }}</div>
+    {% endif %}
+
+    <form method="POST" action="{{ url_for('login') }}" class="form-stack">
+      <label>Usuario
+        <input type="text" name="usuario" placeholder="admin" required autofocus>
+      </label>
+
+      <label>Contraseña
+        <input type="password" name="password" placeholder="••••••••" required>
+      </label>
+
+      <button type="submit" class="btn btn-primary login-btn">Iniciar Sesión</button>
+    </form>
+
+    <div class="login-footer">
+      <span class="status-dot"></span>
+      <span>Conexión segura · HospitalDB</span>
+    </div>
+  </div>
+</body>
+</html>

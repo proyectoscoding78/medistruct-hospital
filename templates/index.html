@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MediStruct · Sistema de Gestión Hospitalaria</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+</head>
+<body>
+  <div class="app-layout">
+    <!-- Navegación clínica -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 6v12M6 12h12"/>
+            <rect x="3" y="3" width="18" height="18" rx="4"/>
+          </svg>
+        </div>
+        <div>
+          <h1>MediStruct</h1>
+          <span>Gestión Hospitalaria</span>
+        </div>
+      </div>
+
+      <div class="nav-label">ÁREAS CLÍNICAS</div>
+      <nav class="nav-menu">
+        <button class="nav-btn active" data-section="registros">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+          </svg>
+          <span>Expedientes Clínicos</span>
+        </button>
+
+        <button class="nav-btn" data-section="matriz">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M2 4v16"/><path d="M2 8h18a2 2 0 0 1 2 2v10"/><path d="M2 17h20"/><path d="M6 8v9"/>
+          </svg>
+          <span>Gestión de Camas</span>
+        </button>
+
+        <button class="nav-btn" data-section="colas">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
+          </svg>
+          <span>Turnos y Emergencias</span>
+        </button>
+
+        <button class="nav-btn" data-section="pila">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/>
+          </svg>
+          <span>Historial y Dosificación</span>
+        </button>
+
+        <div class="nav-label nav-label-space">CONSULTA Y ARCHIVO</div>
+
+        <button class="nav-btn" data-section="abb">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+          </svg>
+          <span>Buscador de Expedientes</span>
+        </button>
+
+        <button class="nav-btn" data-section="ordenamiento">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/>
+          </svg>
+          <span>Reportes y Archivo</span>
+        </button>
+      </nav>
+
+     <div class="sidebar-footer">
+        <div class="footer-status">
+          <span class="status-dot"></span>
+          <div>
+            <strong>{{ usuario_actual }}</strong>
+            <span>HospitalDB activo</span>
+          </div>
+        </div>
+        <a href="{{ url_for('logout') }}" class="logout-btn" title="Cerrar sesión">Salir</a>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <div id="toast" class="toast hidden"></div>
+
+      <!-- MÓDULO 1: EXPEDIENTES -->
+      <section id="sec-registros" class="module-section active">
+        <header class="section-header">
+          <div>
+            <div class="title-line">
+              <h2>Expedientes Clínicos</h2>
+              <span class="tech-pill">Registros · @dataclass</span>
+            </div>
+            <p>Admisión de pacientes, clasificación de triaje y control de altas médicas.</p>
+          </div>
+          <span id="total-pacientes-badge" class="badge badge-teal">0 expedientes</span>
+        </header>
+
+        <div class="grid-2-uneven">
+          <div class="card">
+            <h3>Admitir Nuevo Paciente</h3>
+            <form id="form-paciente" class="form-stack">
+              <div class="form-row">
+                <label>N.º de Expediente / Cédula
+                  <input type="number" id="pac-id" placeholder="Ej: 1105" required>
+                </label>
+                <label>Edad
+                  <input type="number" id="pac-edad" min="0" max="120" placeholder="Ej: 32" required>
+                </label>
+              </div>
+
+              <label>Nombre completo
+                <input type="text" id="pac-nombre" placeholder="Ej: Ana Morales" required>
+              </label>
+
+              <div class="form-row">
+                <label>Nivel de Triaje (1-5)
+                  <select id="pac-gravedad">
+                    <option value="1">1 - Leve</option>
+                    <option value="2">2 - Moderado</option>
+                    <option value="3" selected>3 - Urgente</option>
+                    <option value="4">4 - Muy Urgente</option>
+                    <option value="5">5 - Crítico</option>
+                  </select>
+                </label>
+                <label>Estado del expediente
+                  <select id="pac-estado">
+                    <option value="Activo" selected>Activo</option>
+                    <option value="Cerrado">Cerrado</option>
+                  </select>
+                </label>
+              </div>
+
+              <label>Diagnóstico inicial
+                <input type="text" id="pac-diagnostico" placeholder="Ej: Cefalea tensional" required>
+              </label>
+
+              <button type="submit" class="btn btn-primary">Registrar Expediente</button>
+            </form>
+          </div>
+
+          <div class="card">
+            <h3>Directorio de Pacientes</h3>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Expediente</th>
+                    <th>Paciente</th>
+                    <th>Edad</th>
+                    <th>Triaje</th>
+                    <th>Diagnóstico</th>
+                    <th>Estado</th>
+                    <th>Acción</th>
+                  </tr>
+                </thead>
+                <tbody id="tabla-pacientes-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- MÓDULO 2: GESTIÓN DE CAMAS -->
+      <section id="sec-matriz" class="module-section">
+        <header class="section-header">
+          <div>
+            <div class="title-line">
+              <h2>Gestión de Camas por Especialidad</h2>
+              <span class="tech-pill">Matriz Multidimensional · [3×4]</span>
+            </div>
+            <p>Control de ocupación hospitalaria por piso y unidad médica.</p>
+          </div>
+          <div id="camas-stats" class="stats-inline"></div>
+        </header>
+
+        <div class="card control-bar">
+          <label>Piso
+            <select id="cama-piso">
+              <option value="0">Piso 0</option>
+              <option value="1">Piso 1</option>
+              <option value="2">Piso 2</option>
+            </select>
+          </label>
+          <label>Unidad / Especialidad
+            <select id="cama-esp">
+              <option value="0">[0] Medicina General</option>
+              <option value="1">[1] Cardiología</option>
+              <option value="2">[2] Pediatría</option>
+              <option value="3">[3] Trauma / UCI</option>
+            </select>
+          </label>
+          <label class="grow">Paciente a ingresar
+            <select id="cama-paciente" class="select-paciente"></select>
+          </label>
+          <button id="btn-ocupar-cama" class="btn btn-primary">Asignar Cama</button>
+        </div>
+
+        <div class="card">
+          <h3>Mapa de Disponibilidad</h3>
+          <div id="matriz-camas-grid" class="matriz-grid"></div>
+        </div>
+      </section>
+
+      <!-- MÓDULO 3: TURNOS Y EMERGENCIAS -->
+      <section id="sec-colas" class="module-section">
+        <header class="section-header">
+          <div>
+            <div class="title-line">
+              <h2>Turnos y Sala de Emergencias</h2>
+              <span class="tech-pill">Cola FIFO · Cola Circular</span>
+            </div>
+            <p>Flujo de atención en Consulta Externa y cubículos rotativos de Emergencias.</p>
+          </div>
+        </header>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h3>Consulta Externa</h3>
+                <span class="card-sub">Cola enlazada (FIFO)</span>
+              </div>
+              <span id="consulta-tamano" class="badge badge-blue">0 en espera</span>
+            </div>
+            <div class="inline-controls">
+              <select id="consulta-paciente" class="select-paciente grow"></select>
+              <button id="btn-encolar-consulta" class="btn btn-primary">Asignar Turno</button>
+              <button id="btn-atender-consulta" class="btn btn-mint">Llamar Siguiente</button>
+            </div>
+            <div id="consulta-lista" class="queue-visual"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h3>Sala de Emergencias</h3>
+                <span class="card-sub">Cola Circular · Capacidad fija (6)</span>
+              </div>
+              <span id="emergencia-meta" class="badge badge-amber">front: -1 | rear: -1</span>
+            </div>
+            <div class="inline-controls">
+              <select id="emergencia-paciente" class="select-paciente grow"></select>
+              <button id="btn-encolar-emergencia" class="btn btn-primary">Ingresar</button>
+              <button id="btn-atender-emergencia" class="btn btn-mint">Atender</button>
+            </div>
+            <div id="emergencia-slots" class="circular-grid"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- MÓDULO 4: HISTORIAL Y DOSIFICACIÓN -->
+      <section id="sec-pila" class="module-section">
+        <header class="section-header">
+          <div>
+            <div class="title-line">
+              <h2>Historial Clínico y Dosificación</h2>
+              <span class="tech-pill">Pila LIFO · Recursión</span>
+            </div>
+            <p>Bitácora de prescripciones con reversión inmediata y calculadora de dosis acumuladas.</p>
+          </div>
+        </header>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h3>Bitácora de Acciones Médicas</h3>
+                <span class="card-sub">Pila LIFO · Último registro en cima</span>
+              </div>
+              <span id="pila-tamano" class="badge badge-teal">0 acciones</span>
+            </div>
+            <form id="form-pila" class="form-stack">
+              <div class="form-row">
+                <label>Paciente
+                  <select id="pila-paciente" class="select-paciente"></select>
+                </label>
+                <label>Categoría
+                  <select id="pila-tipo">
+                    <option value="Diagnóstico">Diagnóstico</option>
+                    <option value="Receta">Receta</option>
+                    <option value="Procedimiento">Procedimiento</option>
+                  </select>
+                </label>
+              </div>
+              <label>Indicación o nota clínica
+                <input type="text" id="pila-descripcion" placeholder="Ej: Ibuprofeno 400mg cada 8h" required>
+              </label>
+              <div class="btn-row">
+                <button type="submit" class="btn btn-primary">Registrar Acción (PUSH)</button>
+                <button type="button" id="btn-deshacer-pila" class="btn btn-danger">Deshacer Última (POP)</button>
+              </div>
+            </form>
+            <div id="pila-lista" class="stack-visual"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h3>Calculadora de Dosis Acumulada</h3>
+                <span class="card-sub">Cálculo recursivo con traza de ejecución</span>
+              </div>
+            </div>
+            <form id="form-recursion" class="form-stack">
+              <div class="form-row-3">
+                <label>Dosis inicial (mg)
+                  <input type="number" id="rec-dosis" value="500" step="0.5" min="1" required>
+                </label>
+                <label>Duración (días)
+                  <input type="number" id="rec-dias" value="4" min="1" max="30" required>
+                </label>
+                <label>Ajuste diario (%)
+                  <input type="number" id="rec-ajuste" value="-10" step="1" required>
+                </label>
+              </div>
+              <button type="submit" class="btn btn-primary">Calcular Esquema de Dosis</button>
+            </form>
+            <div id="rec-resultado" class="result-banner hidden"></div>
+            <div id="rec-trazas" class="trace-list"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- MÓDULO 5: BUSCADOR DE EXPEDIENTES -->
+      <section id="sec-abb" class="module-section">
+        <header class="section-header">
+          <div>
+            <div class="title-line">
+              <h2>Buscador Rápido de Expedientes</h2>
+              <span class="tech-pill">Índice: Árbol ABB · O(log n)</span>
+            </div>
+            <p>Localización instantánea por número de expediente con trazabilidad del recorrido.</p>
+          </div>
+          <span id="abb-total-nodos" class="badge badge-blue">0 expedientes</span>
+        </header>
+
+        <div class="card control-bar">
+          <form id="form-abb-buscar" class="inline-controls full-width">
+            <input type="number" id="abb-buscar-id" class="input-search" placeholder="Ingresa el N.º de expediente a consultar (ej: 1080)" required>
+            <button type="submit" class="btn btn-primary">Consultar Expediente</button>
+          </form>
+        </div>
+
+        <div class="grid-2-uneven">
+          <div class="card">
+            <div class="card-head">
+              <h3>Mapa del Índice Clínico (ABB)</h3>
+              <div class="svg-legend">
+                <span><i class="dot dot-default"></i>Nodo</span>
+                <span><i class="dot dot-route"></i>Ruta</span>
+                <span><i class="dot dot-found"></i>Encontrado</span>
+              </div>
+            </div>
+            <div id="abb-svg-container" class="abb-canvas"></div>
+            <div class="recorridos-box">
+              <div><strong>Inorden:</strong> <span id="abb-inorden"></span></div>
+              <div><strong>Preorden:</strong> <span id="abb-preorden"></span></div>
+              <div><strong>Postorden:</strong> <span id="abb-postorden"></span></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>Trazabilidad de Consulta</h3>
+            <div id="abb-resultado-busqueda" class="result-banner hidden"></div>
+            <div id="abb-ruta-lista" class="trace-list">
+              <p class="muted">Ingresa un número de expediente para visualizar los nodos evaluados paso a paso.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- MÓDULO 6: REPORTES Y ARCHIVO -->
+      <section id="sec-ordenamiento" class="module-section">
+        <header class="section-header">
+          <div>
+            <div class="title-line">
+              <h2>Reportes de Triaje y Archivo Histórico</h2>
+              <span class="tech-pill">Inserción / Selección · Búsqueda Binaria CSV</span>
+            </div>
+            <p>Priorización manual de pacientes y auditoría sobre expedientes cerrados exportados.</p>
+          </div>
+        </header>
+
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h3>Priorización de Pacientes</h3>
+              <span class="card-sub">Ordenamiento interno manual (sin .sort())</span>
+            </div>
+          </div>
+          <div class="inline-controls">
+            <select id="ord-algoritmo">
+              <option value="insercion">Inserción Directa</option>
+              <option value="seleccion">Selección Directa</option>
+            </select>
+            <select id="ord-criterio">
+              <option value="gravedad">Por Nivel de Triaje</option>
+              <option value="edad">Por Edad</option>
+              <option value="id">Por N.º de Expediente</option>
+            </select>
+            <select id="ord-direccion">
+              <option value="desc">Descendente (Mayor a Menor)</option>
+              <option value="asc">Ascendente (Menor a Mayor)</option>
+            </select>
+            <button id="btn-ordenar" class="btn btn-primary">Generar Reporte</button>
+          </div>
+          <div id="ord-stats" class="stats-inline mt-12"></div>
+          <div class="grid-2 mt-12">
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Expediente</th>
+                    <th>Paciente</th>
+                    <th>Edad</th>
+                    <th>Triaje</th>
+                    <th>Estado</th>
+                  </tr>
+                </thead>
+                <tbody id="ord-tabla-body"></tbody>
+              </table>
+            </div>
+            <div id="ord-pasos" class="trace-list"></div>
+          </div>
+        </div>
+
+        <div class="card mt-16">
+          <div class="card-head">
+            <div>
+              <h3>Archivo Histórico Cerrado (<code>historial_cerrado.csv</code>)</h3>
+              <span class="card-sub">Búsqueda binaria directa sobre archivo externo ordenado</span>
+            </div>
+            <button id="btn-exportar-csv" class="btn btn-mint">Exportar Cerrados a CSV</button>
+          </div>
+          <p id="csv-estado-msg" class="muted">Exporta los expedientes con estado "Cerrado" para actualizar el archivo CSV ordenado.</p>
+
+          <form id="form-csv-buscar" class="inline-controls mt-12">
+            <input type="number" id="csv-buscar-id" class="input-search" placeholder="N.º de expediente cerrado a buscar en CSV (ej: 1070)" required>
+            <button type="submit" class="btn btn-primary">Buscar en Archivo CSV</button>
+          </form>
+
+          <div id="csv-resultado-card" class="result-banner hidden mt-12"></div>
+          <div class="table-wrap mt-12">
+            <table>
+              <thead>
+                <tr>
+                  <th>Paso</th>
+                  <th>Inicio</th>
+                  <th>Medio</th>
+                  <th>Fin</th>
+                  <th>Registro en Medio</th>
+                  <th>Decisión</th>
+                </tr>
+              </thead>
+              <tbody id="csv-iteraciones-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>
